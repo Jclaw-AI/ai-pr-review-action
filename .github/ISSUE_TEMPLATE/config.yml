@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 質問・相談 / Questions
+    url: https://jclawai.net
+    about: 使い方のご質問は jclawai.net からお問い合わせください / Contact us via jclawai.net
+  - name: 脆弱性の報告 / Security report
+    url: https://github.com/Jclaw-AI/ai-pr-review-action/security/advisories/new
+    about: 脆弱性は公開せずにこちらから / Report vulnerabilities privately here

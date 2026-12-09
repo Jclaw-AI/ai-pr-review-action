@@ -1,0 +1,69 @@
+name: AI PR Review (Japanese-ready)
+description: Review pull requests with any OpenAI- or Anthropic-compatible model and post inline comments in Japanese, English or Chinese.
+author: JClawAI
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  api-key:
+    description: API key for the model provider. Store it as a repository secret.
+    required: true
+  model:
+    description: Model name, for example the model ID offered by your provider.
+    required: true
+  api-format:
+    description: "openai (Chat Completions compatible) or anthropic (Messages compatible)."
+    required: false
+    default: openai
+  base-url:
+    description: API base URL. Defaults to the official OpenAI or Anthropic endpoint for the chosen api-format.
+    required: false
+    default: ""
+  language:
+    description: "Language of the review: ja, en or zh."
+    required: false
+    default: ja
+  max-priority:
+    description: "Lowest priority to report: 0 (critical only), 1 (critical and should-fix) or 2 (also suggestions)."
+    required: false
+    default: "2"
+  exclude:
+    description: Comma- or newline-separated glob patterns of files to skip.
+    required: false
+    default: "*.lock,package-lock.json,pnpm-lock.yaml,yarn.lock,*.min.js,*.min.css,*.map,*.snap,dist/*,build/*,vendor/*"
+  instructions:
+    description: Extra review instructions for this repository (coding rules, things to watch for).
+    required: false
+    default: ""
+  max-diff-chars:
+    description: Upper bound on the diff size sent to the model. Files past the limit are listed in the review as not reviewed (or only partly reviewed).
+    required: false
+    default: "120000"
+  fail-on-p0:
+    description: Fail the job when the review reports a P0 (critical) issue. Re-running the job on the same commit keeps it failed.
+    required: false
+    default: "false"
+  github-token:
+    description: Token used to read the pull request and post the review.
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Review the pull request
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/src/review.py"
+      env:
+        INPUT_API_KEY: ${{ inputs.api-key }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_API_FORMAT: ${{ inputs.api-format }}
+        INPUT_BASE_URL: ${{ inputs.base-url }}
+        INPUT_LANGUAGE: ${{ inputs.language }}
+        INPUT_MAX_PRIORITY: ${{ inputs.max-priority }}
+        INPUT_EXCLUDE: ${{ inputs.exclude }}
+        INPUT_INSTRUCTIONS: ${{ inputs.instructions }}
+        INPUT_MAX_DIFF_CHARS: ${{ inputs.max-diff-chars }}
+        INPUT_FAIL_ON_P0: ${{ inputs.fail-on-p0 }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}

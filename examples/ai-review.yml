@@ -1,0 +1,28 @@
+# .github/workflows/ai-review.yml
+name: ai-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: Jclaw-AI/ai-pr-review-action@v1
+        with:
+          api-key: ${{ secrets.AI_REVIEW_API_KEY }}
+          model: ${{ vars.AI_REVIEW_MODEL }}
+          # api-format: anthropic
+          # base-url: https://apirouter.jp/v1
+          language: ja
